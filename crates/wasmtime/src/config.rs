@@ -2963,10 +2963,14 @@ impl Config {
         // If we're going to compile with winch, we must use the winch calling convention.
         #[cfg(any(feature = "cranelift", feature = "winch"))]
         {
-            tunables.winch_callable = self
+            let winch = self
                 .compiler_config
                 .as_ref()
                 .is_some_and(|c| c.strategy == Some(Strategy::Winch));
+            if self.tunables.winch_callable.is_some_and(|callable| callable != winch) {
+                bail!("`winch_callable` must match whether the strategy is Winch");
+            }
+            tunables.winch_callable = winch;
         }
 
         tunables.collector = if features.gc_types() {
@@ -3495,6 +3499,25 @@ impl Config {
     /// > compiler.
     pub fn signals_based_traps(&mut self, enable: bool) -> &mut Self {
         self.tunables.signals_based_traps = Some(enable);
+        self
+    }
+
+    /// Configures whether the code this engine loads was compiled by Winch,
+    /// which calls WebAssembly functions with a calling convention of its
+    /// own. [`Module::deserialize`](crate::Module::deserialize) and
+    /// [`Component::deserialize`](crate::component::Component::deserialize)
+    /// refuse code compiled with the other setting.
+    ///
+    /// An engine with a compiler (the `cranelift` or `winch` features) uses
+    /// the calling convention of its [`Config::strategy`], and setting this
+    /// otherwise is an error. This option is for engines without a compiler,
+    /// such as `no_std` embeddings, which can only load precompiled code and
+    /// otherwise could not load code that Winch compiled.
+    ///
+    /// This option defaults to `false`, or to whether the strategy is
+    /// [`Strategy::Winch`] in an engine with a compiler.
+    pub fn winch_callable(&mut self, enable: bool) -> &mut Self {
+        self.tunables.winch_callable = Some(enable);
         self
     }
 
