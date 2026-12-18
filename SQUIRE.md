@@ -1,0 +1,28 @@
+# Squire's Wasmtime
+
+This branch, `squire_patched`, is Wasmtime as [Squire OS](https://github.com/iBelieve/squire)
+uses it: an upstream release with a few patches on top, one commit each.
+
+    git log <release tag>..squire_patched    # the patches
+
+Squire pins one of the `squire-X.Y.Z` tags in this fork (its root
+`Cargo.toml`, `[patch.crates-io]`), never the branch itself, so every Squire
+commit keeps building whatever happens to the branch later.
+
+## Patches
+
+- `Config::winch_callable`: lets an engine without a compiler (Squire's
+  `no_std` kernel) load code that Winch compiled.
+
+## Moving to a new Wasmtime release
+
+1. Fetch upstream's tags: `git fetch upstream --tags`.
+2. Rebase this branch onto the release: `git rebase --onto vX.Y.Z vOLD squire_patched`
+   (fix conflicts patch by patch).
+3. In Squire, point `[patch.crates-io]` at the new commit, bump the exact
+   Wasmtime, Cranelift and Winch versions in its `Cargo.toml` files, and run
+   `tools/check.sh`.
+4. Tag the branch `squire-X.Y.Z`, push the branch (`--force-with-lease`)
+   and the tag, and point Squire at the tag.
+
+Keep every `squire-*` tag: old Squire commits build from them.
