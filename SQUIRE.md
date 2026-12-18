@@ -7,12 +7,15 @@ uses it: an upstream release with a few patches on top, one commit each.
 
 Squire pins one of the `squire-X.Y.Z` tags in this fork (its root
 `Cargo.toml`, `[patch.crates-io]`), never the branch itself, so every Squire
-commit keeps building whatever happens to the branch later.
+commit keeps building whatever happens to the branch later. A patch added on
+top of the same release gets the next `squire-X.Y.Z-N` tag (`-2`, `-3`, ...).
 
 ## Patches
 
 - `Config::winch_callable`: lets an engine without a compiler (Squire's
   `no_std` kernel) load code that Winch compiled.
+- Winch inlines fused adapters' `enter-sync-call` and `exit-sync-call`, as
+  Cranelift does, instead of calling the host for every cross-component call.
 
 ## Moving to a new Wasmtime release
 

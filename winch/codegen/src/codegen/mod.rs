@@ -45,6 +45,8 @@ mod exceptions;
 pub(crate) use exceptions::{CatchInfo, TryTableInfo};
 mod gc;
 use gc::GcCodegenConfig;
+mod sync_call;
+pub(crate) use sync_call::deferred_thread_size;
 
 use bounds::{Bounds, ImmOffset, Index};
 

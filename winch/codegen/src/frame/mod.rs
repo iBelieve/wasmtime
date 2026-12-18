@@ -99,11 +99,24 @@ pub(crate) struct Frame<P: CodeGenPhase> {
     /// Frame offsets of SP-addressed locals that stack maps must cover,
     /// precomputed so that call sites don't scan every local.
     gc_ref_local_offsets: SmallVec<[SPOffset; 4]>,
+
+    /// The slot for the `VMDeferredThread` that a fused adapter's inline
+    /// `enter-sync-call` pushes, in functions that may need one.
+    pub deferred_thread_slot: Option<LocalSlot>,
 }
 
 impl Frame<Prologue> {
     /// Allocate a new [`Frame`].
-    pub fn new<A: ABI>(sig: &ABISig, defined_locals: &DefinedLocals) -> Result<Frame<Prologue>> {
+    ///
+    /// `deferred_thread_size`, if any, is the size of a `VMDeferredThread`, to
+    /// set aside a slot for one at the bottom of the locals area (see
+    /// [`Frame::deferred_thread_slot`]). Like the space of any spilled value,
+    /// that slot is not zeroed.
+    pub fn new<A: ABI>(
+        sig: &ABISig,
+        defined_locals: &DefinedLocals,
+        deferred_thread_size: Option<u32>,
+    ) -> Result<Frame<Prologue>> {
         let (special_locals, mut wasm_locals, mut gc_ref_local_offsets, defined_locals_start) =
             Self::compute_arg_slots::<A>(sig)?;
 
@@ -154,6 +167,18 @@ impl Frame<Prologue> {
             (None, defined_locals_end)
         };
 
+        let (deferred_thread_slot, locals_size) = match deferred_thread_size {
+            Some(size) => {
+                let ptr = <A as ABI>::word_bytes() as u32;
+                let offs = align_to(locals_size, ptr) + align_to(size, ptr);
+                (
+                    Some(LocalSlot::new(<A as ABI>::ptr_type(), offs)),
+                    align_to(offs, stack_align.into()),
+                )
+            }
+            None => (None, locals_size),
+        };
+
         Ok(Self {
             wasm_locals,
             special_locals,
@@ -164,6 +189,7 @@ impl Frame<Prologue> {
             results_base_slot,
             marker: PhantomData,
             gc_ref_local_offsets,
+            deferred_thread_slot,
         })
     }
 
@@ -183,6 +209,7 @@ impl Frame<Prologue> {
             results_base_slot: self.results_base_slot,
             marker: PhantomData,
             gc_ref_local_offsets: self.gc_ref_local_offsets,
+            deferred_thread_slot: self.deferred_thread_slot,
         }
     }
 

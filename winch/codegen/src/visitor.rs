@@ -1692,6 +1692,9 @@ where
     }
 
     fn visit_call(&mut self, index: u32) -> Self::Output {
+        if self.emit_inline_sync_call(FuncIndex::from_u32(index))? {
+            return Ok(());
+        }
         let callee = self.env.callee_from_index(FuncIndex::from_u32(index));
         FnCall::emit::<M>(&mut self.env, self.masm, &mut self.context, callee)?;
         Ok(())
