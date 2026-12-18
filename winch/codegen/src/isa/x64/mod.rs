@@ -116,7 +116,11 @@ impl TargetIsa for X64 {
         let type_converter = TypeConverter::new(env.translation, env.types);
         let defined_locals =
             DefinedLocals::new::<abi::X64ABI>(&type_converter, &mut body, validator)?;
-        let frame = Frame::new::<abi::X64ABI>(&abi_sig, &defined_locals)?;
+        let frame = Frame::new::<abi::X64ABI>(
+            &abi_sig,
+            &defined_locals,
+            crate::codegen::deferred_thread_size(translation, tunables, pointer_bytes),
+        )?;
         let regalloc = RegAlloc::from(gpr_bit_set(), fpr_bit_set());
         let codegen_context = CodeGenContext::new(regalloc, stack, frame, &vmoffsets);
         let codegen = CodeGen::new(
