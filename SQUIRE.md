@@ -16,6 +16,9 @@ top of the same release gets the next `squire-X.Y.Z-N` tag (`-2`, `-3`, ...).
   `no_std` kernel) load code that Winch compiled.
 - Winch inlines fused adapters' `enter-sync-call` and `exit-sync-call`, as
   Cranelift does, instead of calling the host for every cross-component call.
+- A call the host makes starts without yielding to the executor first. Wasmtime
+  52 made it yield, so a call over one of Squire's kernel links waited for a
+  time slice of every busy task (about 2 ms instead of 26 us).
 
 ## Moving to a new Wasmtime release
 

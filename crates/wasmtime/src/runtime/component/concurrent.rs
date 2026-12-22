@@ -1653,7 +1653,23 @@ impl<T> StoreContextMut<'_, T> {
                     // back take it back out. Note that the `await` point here
                     // owns the entire `StoreContextMut` so what we push should
                     // be what we pop.
-                    if low_priority {
+                    //
+                    // A call the host has just made is in the low priority
+                    // queue too, but only to wait behind guest tasks that
+                    // yielded. No guest asked to yield to the executor there,
+                    // so it starts right away: otherwise every host call would
+                    // wait for a turn of everything else the executor runs.
+                    let host_call = matches!(
+                        ready,
+                        Some(WorkItem::GuestCall {
+                            call: GuestCall {
+                                kind: GuestCallKind::StartImplicit { .. },
+                                ..
+                            },
+                            ..
+                        })
+                    );
+                    if low_priority && !host_call {
                         if let Some(item) = ready.take() {
                             self.0.concurrent_state_mut()?.low_priority.push_back(item);
                         }
