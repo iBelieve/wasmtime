@@ -16,6 +16,8 @@ top of the same release gets the next `squire-X.Y.Z-N` tag (`-2`, `-3`, ...).
   `no_std` kernel) load code that Winch compiled.
 - Winch inlines fused adapters' `enter-sync-call` and `exit-sync-call`, as
   Cranelift does, instead of calling the host for every cross-component call.
+- `Val::PackedList`: a `list` of numbers that is lifted dynamically (as Squire's
+  kernel links do) is one block of bytes instead of a `Val` per element.
 
 ## Moving to a new Wasmtime release
 

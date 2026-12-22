@@ -120,6 +120,82 @@ fn lists() -> Result<()> {
     Ok(())
 }
 
+/// Lists of numbers are lifted packed, whatever they were lowered from, and
+/// can be lowered again as they are.
+#[test]
+fn packed_lists() -> Result<()> {
+    let engine = super::engine();
+    let mut store = Store::new(&engine, ());
+    let mut echo = |ty: &str, input: &Val| -> Result<Val> {
+        let component = Component::new(&engine, make_echo_component(&format!("(list {ty})"), 8))?;
+        let instance = Linker::new(&engine).instantiate(&mut store, &component)?;
+        let func = instance.get_func(&mut store, "echo").unwrap();
+        let mut output = [Val::Bool(false)];
+        func.call(&mut store, &[input.clone()], &mut output)?;
+        let [output] = output;
+        Ok(output)
+    };
+
+    let numbers = [
+        ("u8", vec![Val::U8(0), Val::U8(1), Val::U8(u8::MAX)]),
+        ("s8", vec![Val::S8(i8::MIN), Val::S8(-1), Val::S8(i8::MAX)]),
+        ("u16", vec![Val::U16(0x1234), Val::U16(u16::MAX)]),
+        ("s16", vec![Val::S16(i16::MIN), Val::S16(-2)]),
+        ("u32", vec![Val::U32(0x1234_5678), Val::U32(u32::MAX)]),
+        ("s32", vec![Val::S32(i32::MIN), Val::S32(-3)]),
+        ("u64", vec![Val::U64(0x1234_5678_9abc_def0)]),
+        ("s64", vec![Val::S64(i64::MIN), Val::S64(-4)]),
+        (
+            "f32",
+            vec![
+                Val::Float32(-0.0),
+                Val::Float32(1.5),
+                Val::Float32(f32::NAN),
+            ],
+        ),
+        ("f64", vec![Val::Float64(-0.0), Val::Float64(2.5)]),
+        ("u8", vec![]),
+    ];
+    for (ty, elements) in numbers {
+        let list = Val::List(elements.clone());
+        let output = echo(ty, &list)?;
+        let Val::PackedList(packed) = &output else {
+            panic!("list<{ty}> was lifted as {output:?}");
+        };
+        assert_eq!(packed.len(), elements.len());
+        assert_eq!(packed.is_empty(), elements.is_empty());
+        assert_eq!(packed.iter().collect::<Vec<_>>(), elements);
+        // The same value as the list it came from, either way around.
+        assert_eq!(output, list);
+        assert_eq!(list, output);
+        assert_eq!(format!("{packed:?}"), format!("{elements:?}"));
+
+        let again = echo(ty, &output)?;
+        assert!(matches!(again, Val::PackedList(_)));
+        assert_eq!(again, output);
+
+        if let [first, ..] = &elements[..] {
+            let longer = Val::List([&elements[..], &[first.clone()]].concat());
+            assert_ne!(output, longer);
+            assert_ne!(longer, output);
+        }
+    }
+
+    // Types with values that are not valid have each element checked.
+    let output = echo("char", &Val::List(vec![Val::Char('a')]))?;
+    assert!(matches!(output, Val::List(_)));
+
+    // Sad path: the elements are of another type.
+    let signed = echo("s32", &Val::List(vec![Val::S32(1)]))?;
+    for ty in ["u32", "f32", "u8", "string"] {
+        let err = echo(ty, &signed).unwrap_err();
+        assert!(err.to_string().contains("type mismatch"), "{err}");
+    }
+    assert_ne!(signed, Val::List(vec![Val::U32(1)]));
+
+    Ok(())
+}
+
 #[test]
 fn maps() -> Result<()> {
     let engine = super::map_engine();
@@ -229,11 +305,11 @@ fn maps_complex_types() -> Result<()> {
                 .iter()
                 .find(|(k, _)| *k == Val::String("first".into()));
             match first_entry {
-                Some((_, Val::List(list))) => {
-                    assert_eq!(list.len(), 3);
-                    assert_eq!(list[0], Val::U32(1));
-                    assert_eq!(list[1], Val::U32(2));
-                    assert_eq!(list[2], Val::U32(3));
+                Some((_, list)) => {
+                    assert_eq!(
+                        *list,
+                        Val::List(vec![Val::U32(1), Val::U32(2), Val::U32(3)])
+                    );
                 }
                 _ => panic!("expected list"),
             }
@@ -242,10 +318,8 @@ fn maps_complex_types() -> Result<()> {
                 .iter()
                 .find(|(k, _)| *k == Val::String("second".into()));
             match second_entry {
-                Some((_, Val::List(list))) => {
-                    assert_eq!(list.len(), 2);
-                    assert_eq!(list[0], Val::U32(4));
-                    assert_eq!(list[1], Val::U32(5));
+                Some((_, list)) => {
+                    assert_eq!(*list, Val::List(vec![Val::U32(4), Val::U32(5)]));
                 }
                 _ => panic!("expected list"),
             }
