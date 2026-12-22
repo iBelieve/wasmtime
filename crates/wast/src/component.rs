@@ -135,6 +135,10 @@ pub fn match_val(expected: &ComponentConst<'_>, actual: &Val) -> Result<()> {
                 }
                 Ok(())
             }
+            Val::PackedList(a) => {
+                let a = Val::List(a.iter().collect());
+                match_val(expected, &a)
+            }
             _ => mismatch(expected, actual),
         },
         ComponentConst::Record(e) => match actual {
@@ -309,7 +313,7 @@ fn mismatch(expected: &ComponentConst<'_>, actual: &Val) -> Result<()> {
         Val::Float64(..) => "f64",
         Val::Char(..) => "char",
         Val::String(..) => "string",
-        Val::List(..) => "list",
+        Val::List(..) | Val::PackedList(..) => "list",
         Val::Record(..) => "record",
         Val::Tuple(..) => "tuple",
         Val::Enum(..) => "enum",

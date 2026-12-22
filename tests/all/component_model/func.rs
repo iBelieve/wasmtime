@@ -443,7 +443,7 @@ async fn test_many_parameters(dynamic: bool, concurrent: bool) -> Result<()> {
             panic!()
         };
         let mut results = results.into_iter();
-        let Some(Val::List(memory)) = results.next() else {
+        let Some(Val::PackedList(memory)) = results.next() else {
             panic!()
         };
         let Some(Val::U32(pointer)) = results.next() else {
@@ -451,7 +451,7 @@ async fn test_many_parameters(dynamic: bool, concurrent: bool) -> Result<()> {
         };
         (
             memory
-                .into_iter()
+                .iter()
                 .map(|v| if let Val::U8(v) = v { v } else { panic!() })
                 .collect(),
             pointer,
@@ -890,11 +890,11 @@ async fn test_many_results(dynamic: bool, concurrent: bool) -> Result<()> {
         let Some(Val::String(p6)) = results.next() else {
             panic!()
         };
-        let Some(Val::List(p7)) = results.next() else {
+        let Some(Val::PackedList(p7)) = results.next() else {
             panic!()
         };
         let p7 = p7
-            .into_iter()
+            .iter()
             .map(|v| if let Val::U32(v) = v { v } else { panic!() })
             .collect();
         let Some(Val::Bool(p8)) = results.next() else {
