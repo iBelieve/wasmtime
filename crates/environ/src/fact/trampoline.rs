@@ -2488,6 +2488,10 @@ impl<'a, 'b> Compiler<'a, 'b> {
     /// destination, validate bounds, and if element sizes are non-zero opens
     /// Block + Loop and initializes iteration locals.
     ///
+    /// With `copy_whole`, for elements that are the same bytes in both
+    /// memories, the sequence is copied with one `memory.copy` instead, and
+    /// there is no loop.
+    ///
     /// Returns a `SequenceTranslation` that the caller uses to emit the
     /// loop body before calling `end_translate_sequence`.
     fn begin_translate_sequence<'c>(
@@ -2498,6 +2502,7 @@ impl<'a, 'b> Compiler<'a, 'b> {
         src_element_align: u32,
         dst_element_size: u32,
         dst_element_align: u32,
+        copy_whole: bool,
     ) -> SequenceTranslation<'c> {
         let src_mem_opts = match &src.opts().data_model {
             DataModel::Gc {} => todo!("CM+GC"),
@@ -2567,13 +2572,33 @@ impl<'a, 'b> Compiler<'a, 'b> {
             Trap::ListOutOfBounds,
         );
 
+        if copy_whole {
+            assert_eq!(src_element_size, dst_element_size);
+            self.instruction(LocalGet(dst_mem.addr.idx));
+            self.instruction(LocalGet(src_mem.addr.idx));
+            // The length has the index type of the smaller memory: `i32`
+            // unless both are 64-bit.
+            let len = match dst_mem_opts.ptr() {
+                ValType::I32 => &dst_byte_len,
+                _ => &src_byte_len,
+            };
+            self.instruction(LocalGet(len.idx));
+            self.instruction(MemoryCopy {
+                src_mem: src_mem_opts.memory.unwrap().0.as_u32(),
+                dst_mem: dst_mem_opts.memory.unwrap().0.as_u32(),
+            });
+        }
+
         self.free_temp_local(src_byte_len);
         self.free_temp_local(dst_byte_len);
 
         // If both element sizes are 0 then there's nothing to copy so the
-        // loop is skipped entirely. Otherwise open a Block (for early exit
-        // on zero-length) and a Loop for the per-element iteration.
-        let loop_state = if src_element_size > 0 || dst_element_size > 0 {
+        // loop is skipped entirely, as it is if everything is copied already.
+        // Otherwise open a Block (for early exit on zero-length) and a Loop
+        // for the per-element iteration.
+        let loop_state = if copy_whole {
+            None
+        } else if src_element_size > 0 || dst_element_size > 0 {
             self.instruction(Block(BlockType::Empty));
 
             // Set the `remaining` local and only continue if it's > 0.
@@ -2689,7 +2714,27 @@ impl<'a, 'b> Compiler<'a, 'b> {
         let (src_size, src_align) = self.types.size_align(src_mem_opts, src_element_ty);
         let (dst_size, dst_align) = self.types.size_align(dst_mem_opts, dst_element_ty);
 
-        let seq = self.begin_translate_sequence(src, dst, src_size, src_align, dst_size, dst_align);
+        // Any bit pattern is a valid integer or float, and both memories hold
+        // one the same way, so that a list of them is copied as it is.
+        let copy_whole = self.module.features.bulk_memory()
+            && src_element_ty == dst_element_ty
+            && matches!(
+                src_element_ty,
+                InterfaceType::S8
+                    | InterfaceType::U8
+                    | InterfaceType::S16
+                    | InterfaceType::U16
+                    | InterfaceType::S32
+                    | InterfaceType::U32
+                    | InterfaceType::S64
+                    | InterfaceType::U64
+                    | InterfaceType::Float32
+                    | InterfaceType::Float64
+            );
+
+        let seq = self.begin_translate_sequence(
+            src, dst, src_size, src_align, dst_size, dst_align, copy_whole,
+        );
 
         if let Some(ref loop_state) = seq.loop_state {
             let element_src = Source::Memory(Memory {
@@ -2786,6 +2831,7 @@ impl<'a, 'b> Compiler<'a, 'b> {
             src_entry_align,
             dst_tuple_size,
             dst_entry_align,
+            false,
         );
 
         if let Some(ref loop_state) = seq.loop_state {

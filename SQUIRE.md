@@ -25,6 +25,8 @@ top of the same release gets the next `squire-X.Y.Z-N` tag (`-2`, `-3`, ...).
   of GC arrays' bytes from the [multibyte-array-access] proposal, so that
   Squire's compiled code copies between `Bytes` and linear memory 16 bytes at a
   time. Drop this patch once Wasmtime implements the proposal itself.
+- Fused adapters copy a `list` of integers or floats from one component's memory
+  to the other's with one `memory.copy`, not an element at a time.
 
 [multibyte-array-access]: https://github.com/WebAssembly/multibyte-array-access
 
