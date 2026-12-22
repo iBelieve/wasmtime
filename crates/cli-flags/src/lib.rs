@@ -523,6 +523,8 @@ wasmtime_option_group! {
         pub custom_page_sizes: Option<bool>,
         /// Configure support for the wide-arithmetic proposal.
         pub wide_arithmetic: Option<bool>,
+        /// Configure support for the multibyte-array-access proposal.
+        pub multibyte_array_access: Option<bool>,
         /// Configure support for the branch-hinting proposal.
         pub branch_hinting: Option<bool>,
         /// Configure support for compact imports.
@@ -854,6 +856,11 @@ static WASM_FEATURE_OPTIONS: &[(WasmFeatures, fn(&WasmOptions) -> Option<bool>, 
     (F::MEMORY64, |w| w.memory64, None),
     (F::CUSTOM_PAGE_SIZES, |w| w.custom_page_sizes, None),
     (F::WIDE_ARITHMETIC, |w| w.wide_arithmetic, None),
+    (
+        F::MULTIBYTE_ARRAY_ACCESS,
+        |w| w.multibyte_array_access,
+        None,
+    ),
     (F::COMPACT_IMPORTS, |w| w.compact_imports, None),
     (F::EXTENDED_CONST, |w| w.extended_const, None),
     (F::THREADS, |w| w.threads, None),
@@ -1509,8 +1516,9 @@ impl CommonOptions {
         let all = self.wasm.all_proposals;
         for (feature, option, _) in WASM_FEATURE_OPTIONS {
             let mut value = option(&self.wasm);
-            // Exempt legacy exceptions from `-Wall-proposals`.
-            if *feature != F::LEGACY_EXCEPTIONS {
+            // Exempt legacy exceptions from `-Wall-proposals`, and
+            // multibyte array access, which only Cranelift supports.
+            if *feature != F::LEGACY_EXCEPTIONS && *feature != F::MULTIBYTE_ARRAY_ACCESS {
                 value = value.or(all);
             }
             if let Some(enable) = value {
@@ -1733,6 +1741,9 @@ impl CommonOptions {
                 tail_call: Some(features.contains(WasmFeatures::TAIL_CALL)),
                 threads: Some(features.contains(WasmFeatures::THREADS)),
                 wide_arithmetic: Some(features.contains(WasmFeatures::WIDE_ARITHMETIC)),
+                multibyte_array_access: Some(
+                    features.contains(WasmFeatures::MULTIBYTE_ARRAY_ACCESS),
+                ),
                 concurrency_support: Some(engine.get_concurrency_support()),
                 epoch_interruption: Some(engine.get_epoch_interruption()),
                 fuel: if engine.get_consume_fuel() {

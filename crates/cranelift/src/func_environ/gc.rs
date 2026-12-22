@@ -1179,6 +1179,86 @@ fn array_elem_addr(
     ))
 }
 
+/// Prepare a load or store of `access_size` bytes of an array's elements, for
+/// the multibyte-array-access proposal.
+///
+/// The bytes start `index + offset` bytes (not elements) into the array's
+/// elements. The emitted code will trap if the array is null or if any of the
+/// bytes is past its last element.
+///
+/// Returns the flags for the access and its native address. You may read or
+/// write `access_size` bytes at this address. You may not use it for any other
+/// kind of access, nor reuse it across GC safepoints.
+pub fn prepare_array_bytes_access(
+    func_env: &mut FuncEnvironment<'_>,
+    builder: &mut FunctionBuilder<'_>,
+    array_type_index: TypeIndex,
+    array_ref: ir::Value,
+    index: ir::Value,
+    offset: u64,
+    access_size: u8,
+) -> WasmResult<(ir::MemFlagsData, ir::Value)> {
+    log::trace!(
+        "prepare_array_bytes_access({array_type_index:?}, {array_ref:?}, {index:?}, {offset}, {access_size})"
+    );
+    // Validation rejects larger offsets, so the 64-bit additions below cannot
+    // overflow.
+    assert!(offset <= u64::from(u32::MAX));
+
+    emit_gc_kind_assert(func_env, builder, array_ref, VMGcKind::ArrayRef);
+
+    let ty = func_env.module.types[array_type_index].unwrap_module_type_index();
+    let elem_size = func_env.array_layout(ty)?.elem_size;
+
+    // First, assert that `index + offset + access_size <= length * elem_size`.
+    //
+    // This check is visible at the Wasm-semantics level.
+    let len = translate_array_len(func_env, builder, array_ref)?;
+    let len = builder.ins().uextend(ir::types::I64, len);
+    let elem_size = builder.ins().iconst(ir::types::I64, i64::from(elem_size));
+    let all_elems_size = builder.ins().imul(elem_size, len);
+    let index = builder.ins().uextend(ir::types::I64, index);
+    let end = builder.ins().iadd_imm_u(
+        index,
+        i64::try_from(offset + u64::from(access_size)).unwrap(),
+    );
+    let in_bounds = builder
+        .ins()
+        .icmp(IntCC::UnsignedLessThanOrEqual, end, all_elems_size);
+    func_env.trapz(builder, in_bounds, TRAP_ARRAY_OUT_OF_BOUNDS);
+
+    // Then check the whole object against the GC heap, as `array_elem_addr`
+    // does (see there for why).
+    let len = builder.ins().ireduce(ir::types::I32, len);
+    let ArraySizeInfo {
+        obj_size,
+        one_elem_size: _,
+        base_size,
+    } = emit_array_size_info(func_env, builder, ty, len)?;
+
+    // NB: no need to check for overflow here: the access is within the
+    // elements, whose size plus `base_size` did not overflow.
+    let offset_in_elems = builder
+        .ins()
+        .iadd_imm_u(index, i64::try_from(offset).unwrap());
+    let offset_in_elems = builder.ins().ireduce(ir::types::I32, offset_in_elems);
+    let offset_in_array = builder.ins().iadd(offset_in_elems, base_size);
+    let addr = func_env.prepare_gc_ref_access(
+        builder,
+        array_ref,
+        BoundsCheck::DynamicObjectField {
+            offset: offset_in_array,
+            object_size: obj_size,
+        },
+    );
+
+    // Data inside GC objects is always little endian.
+    let flags = func_env
+        .gc_memflags(&mut builder.func, GcAccess::ArrayElements { ty })
+        .with_endianness(ir::Endianness::Little);
+    Ok((flags, addr))
+}
+
 pub fn translate_array_get(
     func_env: &mut FuncEnvironment<'_>,
     builder: &mut FunctionBuilder,

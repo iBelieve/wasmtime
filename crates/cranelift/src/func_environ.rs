@@ -3645,6 +3645,26 @@ impl FuncEnvironment<'_> {
         gc::translate_array_len(self, builder, array)
     }
 
+    pub fn prepare_array_bytes_access(
+        &mut self,
+        builder: &mut FunctionBuilder,
+        array_type_index: TypeIndex,
+        array: ir::Value,
+        index: ir::Value,
+        offset: u64,
+        access_size: u8,
+    ) -> WasmResult<(ir::MemFlagsData, ir::Value)> {
+        gc::prepare_array_bytes_access(
+            self,
+            builder,
+            array_type_index,
+            array,
+            index,
+            offset,
+            access_size,
+        )
+    }
+
     pub fn translate_array_get(
         &mut self,
         builder: &mut FunctionBuilder,

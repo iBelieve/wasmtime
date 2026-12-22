@@ -76,6 +76,7 @@ impl TestConfig {
             tail_call,
             extended_const,
             wide_arithmetic,
+            multibyte_array_access,
             compact_imports,
             component_model_async,
             component_model_more_async_builtins,
@@ -129,6 +130,7 @@ impl TestConfig {
         w.tail_call = Some(on(tail_call));
         w.extended_const = Some(on(extended_const));
         w.wide_arithmetic = Some(on(wide_arithmetic));
+        w.multibyte_array_access = Some(on(multibyte_array_access));
         w.compact_imports = Some(on(compact_imports));
         w.component_model_async = Some(on(component_model_async));
         w.component_model_more_async_builtins = Some(on(component_model_more_async_builtins));

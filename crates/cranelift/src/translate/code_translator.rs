@@ -3613,6 +3613,10 @@ fn translate_unreachable_operator(
 /// Returns `None` when the Wasm access will unconditionally trap.
 ///
 /// Returns `(flags, wasm_addr, native_addr)`.
+///
+/// With the multibyte-array-access proposal `memarg` may name a GC array
+/// instead of a memory. The array is then below the address on the stack, and
+/// `wasm_addr` is an offset in bytes into its elements.
 fn prepare_addr(
     memarg: &MemArg,
     access_size: u8,
@@ -3623,7 +3627,18 @@ fn prepare_addr(
 
     let memory_index = match memarg.target {
         MemArgTarget::Memory(index) => MemoryIndex::from_u32(index),
-        MemArgTarget::Array(_) => return Err(wasm_unsupported!("multibyte-array-access proposal")),
+        MemArgTarget::Array(ty) => {
+            let array_ref = environ.stacks.pop1();
+            let (flags, addr) = environ.prepare_array_bytes_access(
+                builder,
+                TypeIndex::from_u32(ty),
+                array_ref,
+                index,
+                memarg.offset,
+                access_size,
+            )?;
+            return Ok(Reachability::Reachable((flags, index, addr)));
+        }
     };
     let heap = environ.get_or_create_heap(builder.func, memory_index);
     let heap = environ.heaps()[heap].clone();
@@ -3872,7 +3887,10 @@ fn translate_load(
         Reachability::Reachable((f, i, b)) => (f, i, b),
     };
 
-    environ.before_load(builder, mem_op_size, wasm_index, memarg.offset);
+    // These hooks are only for linear memory.
+    if let MemArgTarget::Memory(_) = memarg.target {
+        environ.before_load(builder, mem_op_size, wasm_index, memarg.offset);
+    }
 
     let flags = builder.func.dfg.mem_flags.insert(flags).unwrap();
     let (load, dfg) = builder
@@ -3902,7 +3920,10 @@ fn translate_store(
         prepare_addr(memarg, mem_op_size, builder, environ)?
     );
 
-    environ.before_store(builder, mem_op_size, wasm_index, memarg.offset);
+    // These hooks are only for linear memory.
+    if let MemArgTarget::Memory(_) = memarg.target {
+        environ.before_store(builder, mem_op_size, wasm_index, memarg.offset);
+    }
 
     let flags = builder.func.dfg.mem_flags.insert(flags).unwrap();
     builder
@@ -3926,7 +3947,8 @@ fn watch_store(
 ) -> WasmResult<Reachability<()>> {
     let memory = match memarg.target {
         MemArgTarget::Memory(index) => MemoryIndex::from_u32(index),
-        MemArgTarget::Array(_) => return Err(wasm_unsupported!("multibyte-array-access proposal")),
+        // Watchpoints are only for linear memory.
+        MemArgTarget::Array(_) => return Ok(Reachability::Reachable(())),
     };
     let heap = environ.get_or_create_heap(builder.func, memory);
     let Some(shadow) = environ.heaps()[heap].shadow else {

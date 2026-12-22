@@ -354,6 +354,7 @@ macro_rules! foreach_config_option {
             tail_call
             extended_const
             wide_arithmetic
+            multibyte_array_access
             compact_imports
             hogs_memory
             guest_debug
@@ -530,6 +531,7 @@ impl Compiler {
 
                 if config.gc()
                     || config.function_references()
+                    || config.multibyte_array_access()
                     || config.relaxed_simd()
                     || config.legacy_exceptions()
                     || config.stack_switching()
