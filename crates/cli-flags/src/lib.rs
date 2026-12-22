@@ -524,6 +524,8 @@ wasmtime_option_group! {
         pub custom_page_sizes: Option<bool>,
         /// Configure support for the wide-arithmetic proposal.
         pub wide_arithmetic: Option<bool>,
+        /// Configure support for the multibyte-array-access proposal.
+        pub multibyte_array_access: Option<bool>,
         /// Configure support for the branch-hinting proposal.
         pub branch_hinting: Option<bool>,
         /// Configure support for compact imports.
@@ -1348,6 +1350,10 @@ impl CommonOptions {
         if let Some(enable) = self.wasm.wide_arithmetic.or(all) {
             config.wasm_wide_arithmetic(enable);
         }
+        // Not included in `all_proposals`: only Cranelift supports it.
+        if let Some(enable) = self.wasm.multibyte_array_access {
+            config.wasm_multibyte_array_access(enable);
+        }
         // Not included in `all_proposals`: off by default until fuzzed.
         if let Some(enable) = self.wasm.branch_hinting {
             config.wasm_branch_hinting(enable);
@@ -1590,6 +1596,9 @@ impl CommonOptions {
                 tail_call: Some(features.contains(WasmFeatures::TAIL_CALL)),
                 threads: Some(features.contains(WasmFeatures::THREADS)),
                 wide_arithmetic: Some(features.contains(WasmFeatures::WIDE_ARITHMETIC)),
+                multibyte_array_access: Some(
+                    features.contains(WasmFeatures::MULTIBYTE_ARRAY_ACCESS),
+                ),
                 concurrency_support: Some(engine.get_concurrency_support()),
                 epoch_interruption: Some(engine.get_epoch_interruption()),
                 fuel: if engine.get_consume_fuel() {

@@ -352,6 +352,7 @@ macro_rules! foreach_config_option {
             tail_call
             extended_const
             wide_arithmetic
+            multibyte_array_access
             branch_hinting
             compact_imports
             hogs_memory
@@ -482,6 +483,7 @@ impl Compiler {
 
             Compiler::Winch => {
                 if config.gc()
+                    || config.multibyte_array_access()
                     || config.function_references()
                     || config.relaxed_simd()
                     || config.legacy_exceptions()

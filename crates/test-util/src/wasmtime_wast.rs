@@ -39,6 +39,7 @@ pub fn apply_test_config(config: &mut Config, test_config: &wast::TestConfig) {
         tail_call,
         extended_const,
         wide_arithmetic,
+        multibyte_array_access,
         branch_hinting,
         compact_imports,
         component_model_async,
@@ -78,6 +79,7 @@ pub fn apply_test_config(config: &mut Config, test_config: &wast::TestConfig) {
     let tail_call = tail_call.unwrap_or(false);
     let extended_const = extended_const.unwrap_or(false);
     let wide_arithmetic = wide_arithmetic.unwrap_or(false);
+    let multibyte_array_access = multibyte_array_access.unwrap_or(false);
     let branch_hinting = branch_hinting.unwrap_or(false);
     let compact_imports = compact_imports.unwrap_or(false);
     let component_model_async = component_model_async.unwrap_or(false);
@@ -128,6 +130,7 @@ pub fn apply_test_config(config: &mut Config, test_config: &wast::TestConfig) {
         .wasm_custom_page_sizes(custom_page_sizes)
         .wasm_extended_const(extended_const)
         .wasm_wide_arithmetic(wide_arithmetic)
+        .wasm_multibyte_array_access(multibyte_array_access)
         .wasm_branch_hinting(branch_hinting)
         .wasm_compact_imports(compact_imports)
         .wasm_component_model_async(component_model_async)

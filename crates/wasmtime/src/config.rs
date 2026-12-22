@@ -1109,6 +1109,21 @@ impl Config {
         self
     }
 
+    /// Configures whether the [WebAssembly multibyte-array-access][proposal]
+    /// proposal will be enabled for compilation.
+    ///
+    /// This lets the load and store instructions of linear memory, such as
+    /// `i64.load`, read and write the bytes of GC arrays of numbers. It needs
+    /// the garbage collection proposal, and Winch does not support it.
+    ///
+    /// This feature is `false` by default.
+    ///
+    /// [proposal]: https://github.com/WebAssembly/multibyte-array-access
+    pub fn wasm_multibyte_array_access(&mut self, enable: bool) -> &mut Self {
+        self.wasm_features(WasmFeatures::MULTIBYTE_ARRAY_ACCESS, enable);
+        self
+    }
+
     /// Configures whether the [WebAssembly Garbage Collection
     /// proposal][proposal] will be enabled for compilation.
     ///
@@ -2495,6 +2510,7 @@ impl Config {
             | WasmFeatures::COMPACT_IMPORTS
             | WasmFeatures::STACK_SWITCHING
             | WasmFeatures::WIDE_ARITHMETIC
+            | WasmFeatures::MULTIBYTE_ARRAY_ACCESS
             | WasmFeatures::CM_ASYNC
             | WasmFeatures::CM_ASYNC_STACKFUL
             | WasmFeatures::CM_MORE_ASYNC_BUILTINS
@@ -2543,6 +2559,7 @@ impl Config {
             }
             Some(Strategy::Winch) => {
                 unsupported |= WasmFeatures::GC
+                    | WasmFeatures::MULTIBYTE_ARRAY_ACCESS
                     | WasmFeatures::FUNCTION_REFERENCES
                     | WasmFeatures::RELAXED_SIMD
                     | WasmFeatures::LEGACY_EXCEPTIONS
@@ -2873,7 +2890,11 @@ impl Config {
                 .compiler_config
                 .as_ref()
                 .is_some_and(|c| c.strategy == Some(Strategy::Winch));
-            if self.tunables.winch_callable.is_some_and(|callable| callable != winch) {
+            if self
+                .tunables
+                .winch_callable
+                .is_some_and(|callable| callable != winch)
+            {
                 bail!("`winch_callable` must match whether the strategy is Winch");
             }
             tunables.winch_callable = winch;

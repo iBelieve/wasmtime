@@ -16,6 +16,12 @@ top of the same release gets the next `squire-X.Y.Z-N` tag (`-2`, `-3`, ...).
   `no_std` kernel) load code that Winch compiled.
 - Winch inlines fused adapters' `enter-sync-call` and `exit-sync-call`, as
   Cranelift does, instead of calling the host for every cross-component call.
+- `Config::wasm_multibyte_array_access`: Cranelift compiles the loads and stores
+  of GC arrays' bytes from the [multibyte-array-access] proposal, so that
+  Squire's compiled code copies between `Bytes` and linear memory 16 bytes at a
+  time. Drop this patch once Wasmtime implements the proposal itself.
+
+[multibyte-array-access]: https://github.com/WebAssembly/multibyte-array-access
 
 ## Moving to a new Wasmtime release
 
