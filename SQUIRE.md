@@ -19,6 +19,8 @@ top of the same release gets the next `squire-X.Y.Z-N` tag (`-2`, `-3`, ...).
 - A call the host makes starts without yielding to the executor first. Wasmtime
   52 made it yield, so a call over one of Squire's kernel links waited for a
   time slice of every busy task (about 2 ms instead of 26 us).
+- `Val::PackedList`: a `list` of numbers that is lifted dynamically (as Squire's
+  kernel links do) is one block of bytes instead of a `Val` per element.
 
 ## Moving to a new Wasmtime release
 
