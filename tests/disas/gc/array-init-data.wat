@@ -34,8 +34,8 @@
 ;; @002a                               v8 = load.i64 notrap aligned readonly can_move region2 v7+24
 ;; @002a                               v6 = uextend.i64 v2
 ;; @002a                               v9 = iadd v8, v6
-;; @002a                               v10 = iconst.i64 16
-;; @002a                               v11 = iadd v9, v10  ; v10 = 16
+;; @002a                               v10 = iconst.i64 12
+;; @002a                               v11 = iadd v9, v10  ; v10 = 12
 ;; @002a                               v12 = load.i32 user2 readonly region4 v11
 ;; @002a                               v14 = uextend.i64 v3
 ;; @002a                               v15 = uextend.i64 v5
@@ -52,8 +52,8 @@
 ;; @002a                               v40 = load.i64 notrap aligned region6 v0+48
 ;; @002a                               v57 = load.i64 notrap aligned region3 v7+32
 ;;                                     v61 = iconst.i64 0
-;; @002a                               v24 = iconst.i64 20
-;; @002a                               v25 = iadd v9, v24  ; v24 = 20
+;; @002a                               v24 = iconst.i64 16
+;; @002a                               v25 = iadd v9, v24  ; v24 = 16
 ;; @002a                               v29 = iadd v25, v14
 ;; @002a                               v31 = select_spectre_guard v19, v61, v29  ; v61 = 0
 ;; @002a                               v47 = select_spectre_guard v19, v61, v15  ; v61 = 0

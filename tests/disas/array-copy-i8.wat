@@ -28,8 +28,8 @@
 ;; @002b                               v9 = load.i64 notrap aligned readonly can_move region2 v8+24
 ;; @002b                               v7 = uextend.i64 v2
 ;; @002b                               v10 = iadd v9, v7
-;; @002b                               v11 = iconst.i64 16
-;; @002b                               v12 = iadd v10, v11  ; v11 = 16
+;; @002b                               v11 = iconst.i64 12
+;; @002b                               v12 = iadd v10, v11  ; v11 = 12
 ;; @002b                               v13 = load.i32 user2 readonly region4 v12
 ;; @002b                               v15 = uextend.i64 v3
 ;; @002b                               v16 = uextend.i64 v6
@@ -40,7 +40,7 @@
 ;; @002b                               trapz v4, user16
 ;; @002b                               v33 = uextend.i64 v4
 ;; @002b                               v36 = iadd v9, v33
-;; @002b                               v38 = iadd v36, v11  ; v11 = 16
+;; @002b                               v38 = iadd v36, v11  ; v11 = 12
 ;; @002b                               v39 = load.i32 user2 readonly region4 v38
 ;; @002b                               v41 = uextend.i64 v5
 ;; @002b                               v45 = iadd v41, v16
@@ -49,8 +49,8 @@
 ;; @002b                               trapnz v46, user17
 ;; @002b                               v71 = load.i64 notrap aligned region3 v8+32
 ;;                                     v82 = iconst.i64 0
-;; @002b                               v25 = iconst.i64 20
-;; @002b                               v26 = iadd v10, v25  ; v25 = 20
+;; @002b                               v25 = iconst.i64 16
+;; @002b                               v26 = iadd v10, v25  ; v25 = 16
 ;; @002b                               v30 = iadd v26, v15
 ;; @002b                               v32 = select_spectre_guard v20, v82, v30  ; v82 = 0
 ;; @002b                               v61 = select_spectre_guard v20, v82, v16  ; v82 = 0
@@ -59,7 +59,7 @@
 ;; @002b                               v72 = iadd v9, v71
 ;; @002b                               v74 = icmp ugt v73, v72
 ;; @002b                               trapnz v74, user2
-;; @002b                               v52 = iadd v36, v25  ; v25 = 20
+;; @002b                               v52 = iadd v36, v25  ; v25 = 16
 ;; @002b                               v56 = iadd v52, v41
 ;; @002b                               v58 = select_spectre_guard v46, v82, v56  ; v82 = 0
 ;; @002b                               v80 = uadd_overflow_trap v58, v63, user2

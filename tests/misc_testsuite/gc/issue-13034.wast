@@ -7,7 +7,7 @@
 
  (func (export "run")
    (global.set $arr
-     (array.new $i32_array (i32.const 0) (i32.const 1073741817))
+     (array.new $i32_array (i32.const 0) (i32.const 1073741819))
    )
  )
 )

@@ -39,8 +39,8 @@
 ;; @0033                               v5 = load.i64 notrap aligned readonly can_move region2 v4+24
 ;; @0033                               v3 = uextend.i64 v2
 ;; @0033                               v6 = iadd v5, v3
-;; @0033                               v7 = iconst.i64 16
-;; @0033                               v8 = iadd v6, v7  ; v7 = 16
+;; @0033                               v7 = iconst.i64 12
+;; @0033                               v8 = iadd v6, v7  ; v7 = 12
 ;; @0033                               v9 = load.f32 user2 little region4 v8
 ;; @0037                               jump block1
 ;;
@@ -65,8 +65,8 @@
 ;; @003c                               v5 = load.i64 notrap aligned readonly can_move region2 v4+24
 ;; @003c                               v3 = uextend.i64 v2
 ;; @003c                               v6 = iadd v5, v3
-;; @003c                               v7 = iconst.i64 20
-;; @003c                               v8 = iadd v6, v7  ; v7 = 20
+;; @003c                               v7 = iconst.i64 16
+;; @003c                               v8 = iadd v6, v7  ; v7 = 16
 ;; @003c                               v9 = load.i8 user2 little region4 v8
 ;; @0040                               jump block1
 ;;
@@ -92,8 +92,8 @@
 ;; @0045                               v5 = load.i64 notrap aligned readonly can_move region2 v4+24
 ;; @0045                               v3 = uextend.i64 v2
 ;; @0045                               v6 = iadd v5, v3
-;; @0045                               v7 = iconst.i64 20
-;; @0045                               v8 = iadd v6, v7  ; v7 = 20
+;; @0045                               v7 = iconst.i64 16
+;; @0045                               v8 = iadd v6, v7  ; v7 = 16
 ;; @0045                               v9 = load.i8 user2 little region4 v8
 ;; @0049                               jump block1
 ;;
@@ -119,8 +119,8 @@
 ;; @004e                               v5 = load.i64 notrap aligned readonly can_move region2 v4+24
 ;; @004e                               v3 = uextend.i64 v2
 ;; @004e                               v6 = iadd v5, v3
-;; @004e                               v7 = iconst.i64 24
-;; @004e                               v8 = iadd v6, v7  ; v7 = 24
+;; @004e                               v7 = iconst.i64 20
+;; @004e                               v8 = iadd v6, v7  ; v7 = 20
 ;; @004e                               v9 = load.i32 user2 little region4 v8
 ;; @0052                               jump block1
 ;;

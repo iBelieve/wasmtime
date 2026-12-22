@@ -3,17 +3,20 @@
 use super::*;
 use core::mem;
 
-/// The size of the `VMCopyingHeader` header for GC objects.
+/// The size of the header of GC objects: where their own data starts.
 ///
-/// Note: This is 16 (not 12) because `VMGcHeader` has `align(8)`, so the
-/// `repr(C)` struct has 4 bytes of trailing padding after the `object_size`
-/// field.
-pub const HEADER_SIZE: u32 = 16;
+/// Note: This is 12, not the 16 bytes of `VMCopyingHeader`: `VMGcHeader` has
+/// `align(8)`, so that `repr(C)` struct has 4 bytes of trailing padding after
+/// its `object_size` field, and an object's data starts in that padding.
+pub const HEADER_SIZE: u32 = 12;
 
 /// The alignment of all GC objects in the copying collector.
 ///
 /// All objects and all layouts must be a multiple of this alignment.
-pub const ALIGN: u32 = 16;
+///
+/// Compiled code does not assume that a `v128` field is aligned to more than
+/// this.
+pub const ALIGN: u32 = 8;
 
 /// The offset of the length field in a `VMCopyingArrayHeader`.
 pub const ARRAY_LENGTH_OFFSET: u32 = HEADER_SIZE;
@@ -173,7 +176,6 @@ impl GcTypeLayouts for CopyingTypeLayouts {
 
     fn array_layout(&self, ty: &WasmArrayType) -> GcArrayLayout {
         let mut layout = common_array_layout(ty, HEADER_SIZE, ALIGN, ARRAY_LENGTH_OFFSET);
-        debug_assert!(layout.align <= ALIGN);
         layout.align = ALIGN;
         debug_assert!(layout.base_size >= MIN_OBJECT_SIZE);
         layout
@@ -187,7 +189,6 @@ impl GcTypeLayouts for CopyingTypeLayouts {
             layout.size = MIN_OBJECT_SIZE;
         }
         layout.size = layout.size.next_multiple_of(ALIGN);
-        debug_assert!(layout.align <= ALIGN);
         layout.align = ALIGN;
         debug_assert!(layout.size >= MIN_OBJECT_SIZE);
         Ok(layout)
@@ -196,7 +197,6 @@ impl GcTypeLayouts for CopyingTypeLayouts {
     fn exn_layout(&self, ty: &WasmExnType) -> Result<GcStructLayout, OutOfMemory> {
         let mut layout = common_exn_layout(ty, HEADER_SIZE, ALIGN)?;
         layout.size = layout.size.next_multiple_of(ALIGN);
-        debug_assert!(layout.align <= ALIGN);
         layout.align = ALIGN;
         debug_assert!(layout.size >= MIN_OBJECT_SIZE);
         Ok(layout)

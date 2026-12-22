@@ -68,8 +68,8 @@
 ;; @0023                               v20 = load.i64 notrap aligned readonly can_move region5 v0+40
 ;; @0023                               v21 = load.i32 notrap aligned readonly can_move region6 v20
 ;; @0023                               v6 = iconst.i32 48
-;; @0023                               v22 = iconst.i32 16
-;; @0023                               v23 = call fn0(v0, v19, v21, v6, v22)  ; v19 = -1342177246, v6 = 48, v22 = 16
+;; @0023                               v22 = iconst.i32 8
+;; @0023                               v23 = call fn0(v0, v19, v21, v6, v22)  ; v19 = -1342177246, v6 = 48, v22 = 8
 ;; @0023                               v24 = load.i64 notrap aligned readonly can_move region0 v0+8
 ;; @0023                               v25 = load.i64 notrap aligned readonly can_move region7 v24+24
 ;; @0023                               v26 = uextend.i64 v23
@@ -78,15 +78,15 @@
 ;;
 ;;                                 block4(v36: i32, v37: i64):
 ;; @0023                               v2 = f32const 0.0
-;; @0023                               v38 = iconst.i64 16
-;; @0023                               v39 = iadd v37, v38  ; v38 = 16
+;; @0023                               v38 = iconst.i64 12
+;; @0023                               v39 = iadd v37, v38  ; v38 = 12
 ;; @0023                               store user2 little region11 v2, v39  ; v2 = 0.0
 ;; @0023                               v3 = iconst.i32 0
-;; @0023                               v40 = iconst.i64 20
-;; @0023                               v41 = iadd v37, v40  ; v40 = 20
+;; @0023                               v40 = iconst.i64 16
+;; @0023                               v41 = iadd v37, v40  ; v40 = 16
 ;; @0023                               istore8 user2 little region12 v3, v41  ; v3 = 0
-;; @0023                               v42 = iconst.i64 24
-;; @0023                               v43 = iadd v37, v42  ; v42 = 24
+;; @0023                               v42 = iconst.i64 20
+;; @0023                               v43 = iadd v37, v42  ; v42 = 20
 ;; @0023                               store user2 little region13 v3, v43  ; v3 = 0
 ;; @0023                               v5 = vconst.i8x16 const0
 ;; @0023                               v44 = iconst.i64 32

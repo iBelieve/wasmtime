@@ -29,8 +29,8 @@
 ;; @0022                               v6 = load.i64 notrap aligned readonly can_move region2 v5+24
 ;; @0022                               v4 = uextend.i64 v2
 ;; @0022                               v7 = iadd v6, v4
-;; @0022                               v8 = iconst.i64 16
-;; @0022                               v9 = iadd v7, v8  ; v8 = 16
+;; @0022                               v8 = iconst.i64 12
+;; @0022                               v9 = iadd v7, v8  ; v8 = 12
 ;; @0022                               store user2 little region4 v11, v9
 ;; @0026                               jump block1
 ;;

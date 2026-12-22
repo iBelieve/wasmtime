@@ -65,11 +65,11 @@
 ;;       ldr     x0, [x0, #0x20]
 ;;       ldr     w3, [x0]
 ;;       mov     w1, w3
-;;       add     x1, x1, #0x20
+;;       add     x1, x1, #0x18
 ;;       ldr     w4, [x0, #4]
 ;;       cmp     x1, x4
 ;;       b.hi    #0x190
-;;   a8: add     w1, w3, #0x20
+;;   a8: add     w1, w3, #0x18
 ;;       str     w1, [x0]
 ;;       mov     w1, #2
 ;;       movk    w1, #0x400, lsl #16
@@ -82,13 +82,13 @@
 ;;       ldr     x1, [x1, #0x28]
 ;;       ldr     w1, [x1, #8]
 ;;       str     w1, [x0, #4]
-;;       mov     x1, #0x20
+;;       mov     x1, #0x18
 ;;       str     w1, [x0, #8]
 ;;       mov     w4, #0x2a
-;;       str     w4, [x0, #0x18]
-;;       str     w2, [x0, #0x10]
+;;       str     w4, [x0, #0x14]
+;;       str     w2, [x0, #0xc]
 ;;       mov     w5, #0
-;;       str     w5, [x0, #0x14]
+;;       str     w5, [x0, #0x10]
 ;;       ldur    x2, [sp, #0x10]
 ;;       bl      #0x540
 ;;       ├─╼ exception frame offset: SP = FP - 0xb0
@@ -96,7 +96,7 @@
 ;;       ╰─╼ debug frame state (after previous inst): func key DefinedWasmFunction(StaticModuleIndex(0), DefinedFuncIndex(0)), wasm PC 0x42, slot at FP-0xb0, locals , stack I32 @ slot+0x8
 ;;       b       #0x1d4
 ;;  104: mov     w10, w0
-;;       mov     x11, #0x20
+;;       mov     x11, #0x18
 ;;       adds    x10, x10, x11
 ;;       b.hs    #0x204
 ;;  114: ldur    x1, [sp, #0x10]
@@ -106,7 +106,7 @@
 ;;       b.hi    #0x1ec
 ;;  128: ldr     x13, [x11, #0x18]
 ;;       add     x13, x13, w0, uxtw
-;;       ldr     w13, [x13, #0x18]
+;;       ldr     w13, [x13, #0x14]
 ;;       stur    w13, [sp, #8]
 ;;       ldur    x0, [sp, #0x10]
 ;;       nop
@@ -143,8 +143,8 @@
 ;;  19c: ldur    x0, [sp, #0x10]
 ;;  1a0: ldr     x0, [x0, #0x28]
 ;;  1a4: ldr     w4, [x0, #8]
-;;  1a8: mov     w5, #0x20
-;;  1ac: mov     w6, #0x10
+;;  1a8: mov     w5, #0x18
+;;  1ac: mov     w6, #8
 ;;  1b0: ldur    x2, [sp, #0x10]
 ;;  1b4: bl      #0x3d8
 ;;       ╰─╼ debug frame state (after previous inst): func key DefinedWasmFunction(StaticModuleIndex(0), DefinedFuncIndex(0)), wasm PC 0x42, slot at FP-0xb0, locals , stack I32 @ slot+0x8

@@ -27,8 +27,8 @@
 ;; @0020                               v5 = load.i64 notrap aligned readonly can_move region2 v4+24
 ;; @0020                               v3 = uextend.i64 v2
 ;; @0020                               v6 = iadd v5, v3
-;; @0020                               v7 = iconst.i64 16
-;; @0020                               v8 = iadd v6, v7  ; v7 = 16
+;; @0020                               v7 = iconst.i64 12
+;; @0020                               v8 = iadd v6, v7  ; v7 = 12
 ;; @0020                               v10 = load.i32 user2 little region4 v8
 ;; @0020                               v9 = iconst.i32 -1
 ;; @0020                               v11 = call fn0(v0, v10, v9)  ; v9 = -1

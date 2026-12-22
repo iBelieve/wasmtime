@@ -46,8 +46,8 @@
 ;;       mov     w1, #2
 ;;       movk    w1, #0x400, lsl #16
 ;;       ldur    w2, [x28, #8]
-;;       mov     x3, #0x20
-;;       mov     x4, #0x10
+;;       mov     x3, #0x18
+;;       mov     x4, #8
 ;;       bl      #0x244
 ;;       ├─╼ exception frame offset: SP = FP - 0x30
 ;;       ╰─╼ exception handler: tag=0, context at [SP+0x18], handler=0xfc
@@ -62,11 +62,11 @@
 ;;       ldur    w1, [x28]
 ;;       add     x28, x28, #4
 ;;       mov     sp, x28
-;;       stur    w1, [x2, #0x10]
+;;       stur    w1, [x2, #0xc]
 ;;       mov     x16, #0
-;;       stur    w16, [x2, #0x14]
+;;       stur    w16, [x2, #0x10]
 ;;       mov     x16, #0x2a
-;;       stur    w16, [x2, #0x18]
+;;       stur    w16, [x2, #0x14]
 ;;       sub     x28, x28, #4
 ;;       mov     sp, x28
 ;;       stur    w0, [x28]
@@ -90,12 +90,12 @@
 ;;       ldur    x2, [x1, #0x20]
 ;;       ldur    x1, [x1, #0x18]
 ;;       mov     x16, x0
-;;       add     x16, x16, #0x20
+;;       add     x16, x16, #0x18
 ;;       cmp     x16, x2, uxtx
 ;;       b.hi    #0x158
 ;;  130: mov     x2, x1
 ;;       add     x2, x2, x0, uxtx
-;;       ldur    w0, [x2, #0x18]
+;;       ldur    w0, [x2, #0x14]
 ;;       add     x28, x28, #0x10
 ;;       mov     sp, x28
 ;;       mov     sp, x28
