@@ -110,6 +110,7 @@ mod has_data;
 mod instance;
 mod linker;
 mod matching;
+mod packed_list;
 mod resource_table;
 mod resources;
 mod storage;
@@ -134,6 +135,7 @@ pub use self::func::{
 pub use self::has_data::*;
 pub use self::instance::{Instance, InstancePre};
 pub use self::linker::{Linker, LinkerInstance};
+pub use self::packed_list::PackedList;
 pub use self::resource_table::{
     ResourceTable, ResourceTableEntry, ResourceTableEntryMut, ResourceTableError,
 };

@@ -1,4 +1,5 @@
 use crate::ValRaw;
+use crate::component::PackedList;
 use crate::component::ResourceAny;
 use crate::component::concurrent::{self, ErrorContext, FutureAny, StreamAny};
 use crate::component::func::{Lift, LiftContext, Lower, LowerContext, desc};
@@ -91,7 +92,14 @@ pub enum Val {
     Float64(f64),
     Char(char),
     String(String),
+    /// A `list`, with each element in a `Val` of its own.
+    ///
+    /// Lowering accepts this for a `list` of any type. Lifting produces it for
+    /// a `list` of anything but numbers, which is a [`Val::PackedList`].
     List(Vec<Val>),
+    /// A `list` of integers or floats, stored as in linear memory. It is equal
+    /// to the [`Val::List`] of the same elements.
+    PackedList(PackedList),
     /// A map type represented as a list of key-value pairs.
     ///
     /// Entries are kept exactly as they appear in the canonical ABI list, in
@@ -470,6 +478,12 @@ impl Val {
                 next_mut(dst).write(ValRaw::i64(len as i64));
                 Ok(())
             }
+            (InterfaceType::List(ty), Val::PackedList(list)) => {
+                let (ptr, len) = list.lower(cx, cx.types[ty].element)?;
+                next_mut(dst).write(ValRaw::i64(ptr as i64));
+                next_mut(dst).write(ValRaw::i64(len as i64));
+                Ok(())
+            }
             (InterfaceType::List(_), _) => unexpected(ty, self),
             (InterfaceType::Map(ty), Val::Map(pairs)) => {
                 let map_ty = &cx.types[ty];
@@ -617,6 +631,13 @@ impl Val {
                 *cx.get(offset + 4) = u32::try_from(len).unwrap().to_le_bytes();
                 Ok(())
             }
+            (InterfaceType::List(ty), Val::PackedList(list)) => {
+                let (ptr, len) = list.lower(cx, cx.types[ty].element)?;
+                // FIXME(#4311): needs memory64 handling
+                *cx.get(offset + 0) = u32::try_from(ptr).unwrap().to_le_bytes();
+                *cx.get(offset + 4) = u32::try_from(len).unwrap().to_le_bytes();
+                Ok(())
+            }
             (InterfaceType::List(_), _) => unexpected(ty, self),
             (InterfaceType::Map(ty_idx), Val::Map(values)) => {
                 let map_ty = &cx.types[ty_idx];
@@ -749,7 +770,7 @@ impl Val {
             Val::Float32(_) => "f32",
             Val::Float64(_) => "f64",
             Val::Char(_) => "char",
-            Val::List(_) => "list",
+            Val::List(_) | Val::PackedList(_) => "list",
             Val::Map(_) => "map",
             Val::String(_) => "string",
             Val::Record(_) => "record",
@@ -825,7 +846,11 @@ impl PartialEq for Val {
             (Self::String(l), Self::String(r)) => l == r,
             (Self::String(_), _) => false,
             (Self::List(l), Self::List(r)) => l == r,
+            (Self::List(l), Self::PackedList(r)) => *r == **l,
             (Self::List(_), _) => false,
+            (Self::PackedList(l), Self::PackedList(r)) => l == r,
+            (Self::PackedList(l), Self::List(r)) => *l == **r,
+            (Self::PackedList(_), _) => false,
             (Self::Map(l), Self::Map(r)) => l == r,
             (Self::Map(_), _) => false,
             (Self::Record(l), Self::Record(r)) => l == r,
@@ -1021,15 +1046,32 @@ fn load_list(cx: &mut LiftContext<'_>, ty: TypeListIndex, ptr: usize, len: usize
     let element_size = usize::try_from(abi.size32).unwrap();
     let element_alignment = abi.align32;
 
+    // What each element takes on the host.
+    let packed = PackedList::can_hold(&elem);
+    let host_size = if packed {
+        element_size
+    } else {
+        size_of::<Val>()
+    };
+
     match len
         .checked_mul(element_size)
         .and_then(|len| ptr.checked_add(len))
     {
-        Some(n) if n <= cx.memory().len() => cx.consume_fuel_array(len, size_of::<Val>())?,
+        Some(n) if n <= cx.memory().len() => cx.consume_fuel_array(len, host_size)?,
         _ => bail!("list pointer/length out of bounds of memory"),
     }
     if ptr % usize::try_from(element_alignment)? != 0 {
         bail!("list pointer is not aligned")
+    }
+
+    if packed {
+        return Ok(Val::PackedList(PackedList::load(
+            cx,
+            elem,
+            ptr,
+            len * element_size,
+        )));
     }
 
     let vals = (0..len).map(|index| {

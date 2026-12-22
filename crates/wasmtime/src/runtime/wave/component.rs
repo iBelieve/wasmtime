@@ -137,7 +137,7 @@ impl WasmValue for component::Val {
             Self::Float64(_) => WasmTypeKind::F64,
             Self::Char(_) => WasmTypeKind::Char,
             Self::String(_) => WasmTypeKind::String,
-            Self::List(_) => WasmTypeKind::List,
+            Self::List(_) | Self::PackedList(_) => WasmTypeKind::List,
             Self::Record(_) => WasmTypeKind::Record,
             Self::Tuple(_) => WasmTypeKind::Tuple,
             Self::Variant(..) => WasmTypeKind::Variant,
@@ -276,6 +276,7 @@ impl WasmValue for component::Val {
     fn unwrap_list(&self) -> Box<dyn Iterator<Item = Cow<'_, Self>> + '_> {
         let list = match self {
             Self::List(list) | Self::FixedLengthList(list) => list,
+            Self::PackedList(list) => return Box::new(list.iter().map(Cow::Owned)),
             _ => panic!("called unwrap_list on non-list value"),
         };
         Box::new(list.iter().map(cow))
@@ -336,6 +337,12 @@ fn ensure_type_val(ty: &component::Type, val: &component::Val) -> Result<(), Was
             let list_type = ty.unwrap_list().ty();
             for val in vals {
                 ensure_type_val(&list_type, val)?;
+            }
+        }
+        component::Val::PackedList(vals) => {
+            let list_type = ty.unwrap_list().ty();
+            for val in vals.iter() {
+                ensure_type_val(&list_type, &val)?;
             }
         }
         component::Val::Map(entries) => {
