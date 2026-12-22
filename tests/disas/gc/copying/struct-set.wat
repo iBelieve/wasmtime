@@ -35,8 +35,8 @@
 ;; @0034                               v6 = load.i64 notrap aligned readonly can_move region2 v5+24
 ;; @0034                               v4 = uextend.i64 v2
 ;; @0034                               v7 = iadd v6, v4
-;; @0034                               v8 = iconst.i64 16
-;; @0034                               v9 = iadd v7, v8  ; v8 = 16
+;; @0034                               v8 = iconst.i64 12
+;; @0034                               v9 = iadd v7, v8  ; v8 = 12
 ;; @0034                               store user2 little region4 v3, v9
 ;; @0038                               jump block1
 ;;
@@ -61,8 +61,8 @@
 ;; @003f                               v6 = load.i64 notrap aligned readonly can_move region2 v5+24
 ;; @003f                               v4 = uextend.i64 v2
 ;; @003f                               v7 = iadd v6, v4
-;; @003f                               v8 = iconst.i64 20
-;; @003f                               v9 = iadd v7, v8  ; v8 = 20
+;; @003f                               v8 = iconst.i64 16
+;; @003f                               v9 = iadd v7, v8  ; v8 = 16
 ;; @003f                               istore8 user2 little region4 v3, v9
 ;; @0043                               jump block1
 ;;
@@ -87,8 +87,8 @@
 ;; @004a                               v6 = load.i64 notrap aligned readonly can_move region2 v5+24
 ;; @004a                               v4 = uextend.i64 v2
 ;; @004a                               v7 = iadd v6, v4
-;; @004a                               v8 = iconst.i64 24
-;; @004a                               v9 = iadd v7, v8  ; v8 = 24
+;; @004a                               v8 = iconst.i64 20
+;; @004a                               v9 = iadd v7, v8  ; v8 = 20
 ;; @004a                               store user2 little region4 v3, v9
 ;; @004e                               jump block1
 ;;

@@ -40,11 +40,11 @@
 ;;       movq    0x20(%rdi), %rdx
 ;;       movl    (%rdx), %eax
 ;;       movl    %eax, %ecx
-;;       leaq    0x20(%rcx), %rsi
+;;       leaq    0x10(%rcx), %rsi
 ;;       movl    4(%rdx), %r8d
 ;;       cmpq    %r8, %rsi
 ;;       ja      0xe6
-;;   54: leal    0x20(%rax), %esi
+;;   54: leal    0x10(%rax), %esi
 ;;       movl    %esi, (%rdx)
 ;;       movq    8(%rsp), %rdi
 ;;       movq    8(%rdi), %rdx
@@ -56,11 +56,11 @@
 ;;       movl    (%r8), %r8d
 ;;       movl    %r8d, 4(%rsi, %rcx)
 ;;       ╰─╼ trap: GcHeapCorrupt
-;;       movl    $0x20, %r8d
+;;       movl    $0x10, %r8d
 ;;       movl    %r8d, 8(%rsi, %rcx)
 ;;       ╰─╼ trap: GcHeapCorrupt
 ;;       movl    %eax, (%rsp)
-;;       movl    $0x2a, 0x10(%rdx)
+;;       movl    $0x2a, 0xc(%rdx)
 ;;       ╰─╼ trap: GcHeapCorrupt
 ;;       movq    8(%rsp), %rdi
 ;;       movq    0x38(%rdi), %rax
@@ -77,7 +77,7 @@
 ;;       movq    8(%rdi), %rcx
 ;;       movq    0x18(%rcx), %rcx
 ;;       movl    %eax, %eax
-;;       movl    0x10(%rcx, %rax), %eax
+;;       movl    0xc(%rcx, %rax), %eax
 ;;       ╰─╼ trap: GcHeapCorrupt
 ;;       movq    0x10(%rsp), %rbx
 ;;       movq    0x18(%rsp), %r12
@@ -92,8 +92,8 @@
 ;;   eb: movl    $0xb0000002, %esi
 ;;   f0: movq    0x28(%rbx), %rax
 ;;   f4: movl    (%rax), %edx
-;;   f6: movl    $0x20, %ecx
-;;   fb: movl    $0x10, %r8d
+;;   f6: movl    $0x10, %ecx
+;;   fb: movl    $8, %r8d
 ;;  101: movq    %rbx, %rdi
 ;;  104: callq   0x29a
 ;;  109: movq    8(%rbx), %rcx

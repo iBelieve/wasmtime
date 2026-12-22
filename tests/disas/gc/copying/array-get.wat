@@ -26,8 +26,8 @@
 ;; @0022                               v6 = load.i64 notrap aligned readonly can_move region2 v5+24
 ;; @0022                               v4 = uextend.i64 v2
 ;; @0022                               v7 = iadd v6, v4
-;; @0022                               v8 = iconst.i64 16
-;; @0022                               v9 = iadd v7, v8  ; v8 = 16
+;; @0022                               v8 = iconst.i64 12
+;; @0022                               v9 = iadd v7, v8  ; v8 = 12
 ;; @0022                               v10 = load.i32 user2 readonly region4 v9
 ;; @0022                               v11 = icmp ult v3, v10
 ;; @0022                               trapz v11, user17
@@ -39,13 +39,13 @@
 ;; @0022                               trapnz v16, user2
 ;;                                     v41 = iconst.i32 3
 ;;                                     v42 = ishl v10, v41  ; v41 = 3
-;; @0022                               v18 = iconst.i32 24
-;; @0022                               v19 = uadd_overflow_trap v42, v18, user2  ; v18 = 24
+;; @0022                               v18 = iconst.i32 16
+;; @0022                               v19 = uadd_overflow_trap v42, v18, user2  ; v18 = 16
 ;; @0022                               v23 = uadd_overflow_trap v2, v19, user2
 ;; @0022                               v26 = uextend.i64 v23
 ;; @0022                               v29 = iadd v6, v26
 ;;                                     v47 = ishl v3, v41  ; v41 = 3
-;; @0022                               v22 = iadd v47, v18  ; v18 = 24
+;; @0022                               v22 = iadd v47, v18  ; v18 = 16
 ;; @0022                               v24 = isub v19, v22
 ;; @0022                               v25 = uextend.i64 v24
 ;; @0022                               v30 = isub v29, v25

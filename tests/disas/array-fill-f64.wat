@@ -35,8 +35,8 @@
 ;; @0030                               v8 = load.i64 notrap aligned readonly can_move region2 v7+24
 ;; @0030                               v6 = uextend.i64 v2
 ;; @0030                               v9 = iadd v8, v6
-;; @0030                               v10 = iconst.i64 16
-;; @0030                               v11 = iadd v9, v10  ; v10 = 16
+;; @0030                               v10 = iconst.i64 12
+;; @0030                               v11 = iadd v9, v10  ; v10 = 12
 ;; @0030                               v12 = load.i32 user2 readonly region4 v11
 ;; @0030                               v14 = uextend.i64 v3
 ;; @0030                               v15 = uextend.i64 v5
@@ -46,8 +46,8 @@
 ;; @0030                               trapnz v19, user17
 ;; @0030                               v40 = load.i64 notrap aligned region3 v7+32
 ;;                                     v51 = iconst.i64 0
-;; @0030                               v24 = iconst.i64 24
-;; @0030                               v25 = iadd v9, v24  ; v24 = 24
+;; @0030                               v24 = iconst.i64 16
+;; @0030                               v25 = iadd v9, v24  ; v24 = 16
 ;;                                     v53 = iconst.i64 3
 ;;                                     v54 = ishl v14, v53  ; v53 = 3
 ;; @0030                               v29 = iadd v25, v54
@@ -96,8 +96,8 @@
 ;; @0045                               v8 = load.i64 notrap aligned readonly can_move region2 v7+24
 ;; @0045                               v6 = uextend.i64 v2
 ;; @0045                               v9 = iadd v8, v6
-;; @0045                               v10 = iconst.i64 16
-;; @0045                               v11 = iadd v9, v10  ; v10 = 16
+;; @0045                               v10 = iconst.i64 12
+;; @0045                               v11 = iadd v9, v10  ; v10 = 12
 ;; @0045                               v12 = load.i32 user2 readonly region4 v11
 ;; @0045                               v14 = uextend.i64 v3
 ;; @0045                               v15 = uextend.i64 v4
@@ -107,8 +107,8 @@
 ;; @0045                               trapnz v19, user17
 ;; @0045                               v40 = load.i64 notrap aligned region3 v7+32
 ;;                                     v45 = iconst.i64 0
-;; @0045                               v24 = iconst.i64 24
-;; @0045                               v25 = iadd v9, v24  ; v24 = 24
+;; @0045                               v24 = iconst.i64 16
+;; @0045                               v25 = iadd v9, v24  ; v24 = 16
 ;;                                     v47 = iconst.i64 3
 ;;                                     v48 = ishl v14, v47  ; v47 = 3
 ;; @0045                               v29 = iadd v25, v48
@@ -145,8 +145,8 @@
 ;; @005a                               v8 = load.i64 notrap aligned readonly can_move region2 v7+24
 ;; @005a                               v6 = uextend.i64 v2
 ;; @005a                               v9 = iadd v8, v6
-;; @005a                               v10 = iconst.i64 16
-;; @005a                               v11 = iadd v9, v10  ; v10 = 16
+;; @005a                               v10 = iconst.i64 12
+;; @005a                               v11 = iadd v9, v10  ; v10 = 12
 ;; @005a                               v12 = load.i32 user2 readonly region4 v11
 ;; @005a                               v14 = uextend.i64 v3
 ;; @005a                               v15 = uextend.i64 v4
@@ -156,8 +156,8 @@
 ;; @005a                               trapnz v19, user17
 ;; @005a                               v40 = load.i64 notrap aligned region3 v7+32
 ;;                                     v51 = iconst.i64 0
-;; @005a                               v24 = iconst.i64 24
-;; @005a                               v25 = iadd v9, v24  ; v24 = 24
+;; @005a                               v24 = iconst.i64 16
+;; @005a                               v25 = iadd v9, v24  ; v24 = 16
 ;;                                     v53 = iconst.i64 3
 ;;                                     v54 = ishl v14, v53  ; v53 = 3
 ;; @005a                               v29 = iadd v25, v54

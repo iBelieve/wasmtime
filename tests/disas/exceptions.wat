@@ -38,11 +38,11 @@
 ;;       movq    0x20(%rbx), %rdx
 ;;       movl    (%rdx), %esi
 ;;       movl    %esi, %ecx
-;;       leaq    0x30(%rcx), %rax
+;;       leaq    0x20(%rcx), %rax
 ;;       movl    4(%rdx), %edi
 ;;       cmpq    %rdi, %rax
 ;;       ja      0xb6
-;;   5f: leal    0x30(%rsi), %eax
+;;   5f: leal    0x20(%rsi), %eax
 ;;       movl    %eax, (%rdx)
 ;;       movq    8(%rbx), %rax
 ;;       movq    0x18(%rax), %rdi
@@ -51,15 +51,15 @@
 ;;       movq    0x28(%rbx), %rax
 ;;       movl    0xc(%rax), %eax
 ;;       movl    %eax, 4(%rdi, %rcx)
-;;       movl    $0x30, %eax
+;;       movl    $0x20, %eax
 ;;       movl    %eax, 8(%rdi, %rcx)
 ;;       movq    %r14, %rdi
-;;       movl    %edi, 0x18(%rdx)
+;;       movl    %edi, 0x14(%rdx)
 ;;       movq    %r13, %rcx
-;;       movq    %rcx, 0x20(%rdx)
+;;       movq    %rcx, 0x18(%rdx)
 ;;       movq    %r12, %rax
-;;       movl    %eax, 0x10(%rdx)
-;;       movl    $0, 0x14(%rdx)
+;;       movl    %eax, 0xc(%rdx)
+;;       movl    $0, 0x10(%rdx)
 ;;       movq    %rbx, %rdi
 ;;       movq    %rbx, (%rsp)
 ;;       callq   0x445
@@ -67,8 +67,8 @@
 ;;   b6: movl    $0x4000002, %esi
 ;;       movq    0x28(%rbx), %rax
 ;;       movl    0xc(%rax), %edx
-;;       movl    $0x30, %ecx
-;;       movl    $0x10, %r8d
+;;       movl    $0x20, %ecx
+;;       movl    $8, %r8d
 ;;       movq    %rbx, %rdi
 ;;       callq   0x3af
 ;;       movq    8(%rbx), %rcx
@@ -109,8 +109,8 @@
 ;;       movq    0x18(%rax), %rcx
 ;;       movq    %rdx, %rax
 ;;       movl    %eax, %edx
-;;       movl    0x18(%rcx, %rdx), %eax
-;;       movq    0x20(%rcx, %rdx), %rcx
+;;       movl    0x14(%rcx, %rdx), %eax
+;;       movq    0x18(%rcx, %rdx), %rcx
 ;;       movq    0x10(%rsp), %rbx
 ;;       movq    0x18(%rsp), %r12
 ;;       movq    0x20(%rsp), %r13

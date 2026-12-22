@@ -54,8 +54,8 @@
 ;; @002b                               v24 = load.i64 notrap aligned readonly can_move region3 v7+24
 ;; @002b                               v22 = uextend.i64 v169
 ;; @002b                               v25 = iadd v24, v22
-;; @002b                               v26 = iconst.i64 16
-;; @002b                               v27 = iadd v25, v26  ; v26 = 16
+;; @002b                               v26 = iconst.i64 12
+;; @002b                               v27 = iadd v25, v26  ; v26 = 12
 ;; @002b                               v28 = load.i32 user2 readonly region5 v27
 ;; @002b                               v30 = uextend.i64 v3
 ;; @002b                               v31 = uextend.i64 v6
@@ -67,7 +67,7 @@
 ;; @002b                               trapz v163, user16
 ;; @002b                               v48 = uextend.i64 v163
 ;; @002b                               v51 = iadd v24, v48
-;; @002b                               v53 = iadd v51, v26  ; v26 = 16
+;; @002b                               v53 = iadd v51, v26  ; v26 = 12
 ;; @002b                               v54 = load.i32 user2 readonly region5 v53
 ;; @002b                               v56 = uextend.i64 v5
 ;; @002b                               v60 = iadd v56, v31
@@ -75,8 +75,8 @@
 ;; @002b                               v61 = icmp ugt v60, v55
 ;; @002b                               trapnz v61, user17
 ;; @002b                               v86 = load.i64 notrap aligned region4 v7+32
-;; @002b                               v40 = iconst.i64 20
-;; @002b                               v41 = iadd v25, v40  ; v40 = 20
+;; @002b                               v40 = iconst.i64 16
+;; @002b                               v41 = iadd v25, v40  ; v40 = 16
 ;;                                     v173 = iconst.i64 2
 ;;                                     v174 = ishl v30, v173  ; v173 = 2
 ;; @002b                               v45 = iadd v41, v174
@@ -89,7 +89,7 @@
 ;; @002b                               v87 = iadd v24, v86
 ;; @002b                               v89 = icmp ugt v88, v87
 ;; @002b                               trapnz v89, user2
-;; @002b                               v67 = iadd v51, v40  ; v40 = 20
+;; @002b                               v67 = iadd v51, v40  ; v40 = 16
 ;;                                     v176 = ishl v56, v173  ; v173 = 2
 ;; @002b                               v71 = iadd v67, v176
 ;; @002b                               v185 = select_spectre_guard v61, v181, v71  ; v181 = 0

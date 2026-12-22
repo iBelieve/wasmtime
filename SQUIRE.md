@@ -27,6 +27,10 @@ top of the same release gets the next `squire-X.Y.Z-N` tag (`-2`, `-3`, ...).
   time. Drop this patch once Wasmtime implements the proposal itself.
 - Fused adapters copy a `list` of integers or floats from one component's memory
   to the other's with one `memory.copy`, not an element at a time.
+- Objects of the copying collector take less room: their data starts right after
+  the 12 bytes the header uses, not at 16, and they are aligned to 8 bytes, not
+  16. This changes the expected output of many `tests/disas` files: after a
+  rebase, write them again with `WASMTIME_TEST_BLESS=1 cargo test --test disas`.
 
 [multibyte-array-access]: https://github.com/WebAssembly/multibyte-array-access
 

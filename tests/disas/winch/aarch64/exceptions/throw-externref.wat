@@ -51,8 +51,8 @@
 ;;       mov     w1, #0x22
 ;;       movk    w1, #0x400, lsl #16
 ;;       ldur    w2, [x28, #0xc]
-;;       mov     x3, #0x20
-;;       mov     x4, #0x10
+;;       mov     x3, #0x18
+;;       mov     x4, #8
 ;;       bl      #0x1bc
 ;;   b4: add     x28, x28, #0x10
 ;;       ╰─╼ stack_map: frame_size=64, frame_offsets=[20, 28]
@@ -66,13 +66,13 @@
 ;;       ldur    w1, [x28]
 ;;       add     x28, x28, #4
 ;;       mov     sp, x28
-;;       stur    w1, [x2, #0x10]
+;;       stur    w1, [x2, #0xc]
 ;;       mov     x16, #0
-;;       stur    w16, [x2, #0x14]
+;;       stur    w16, [x2, #0x10]
 ;;       ldur    w16, [x28]
 ;;       add     x28, x28, #4
 ;;       mov     sp, x28
-;;       stur    w16, [x2, #0x18]
+;;       stur    w16, [x2, #0x14]
 ;;       sub     x28, x28, #4
 ;;       mov     sp, x28
 ;;       stur    w0, [x28]

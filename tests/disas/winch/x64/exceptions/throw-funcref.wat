@@ -36,8 +36,8 @@
 ;;       movq    %r14, %rdi
 ;;       movl    $0x4000002, %esi
 ;;       movl    (%rsp), %edx
-;;       movl    $0x20, %ecx
-;;       movl    $0x10, %r8d
+;;       movl    $0x18, %ecx
+;;       movl    $8, %r8d
 ;;       callq   0x18c
 ;;       addq    $4, %rsp
 ;;       movq    0x24(%rsp), %r14
@@ -48,8 +48,8 @@
 ;;       addq    %rax, %rdx
 ;;       movl    (%rsp), %ecx
 ;;       addq    $4, %rsp
-;;       movl    %ecx, 0x10(%rdx)
-;;       movl    $0, 0x14(%rdx)
+;;       movl    %ecx, 0xc(%rdx)
+;;       movl    $0, 0x10(%rdx)
 ;;       popq    %rcx
 ;;       pushq   %rdx
 ;;       subq    $4, %rsp
@@ -64,7 +64,7 @@
 ;;       movl    (%rsp), %ecx
 ;;       addq    $4, %rsp
 ;;       popq    %rdx
-;;       movl    %eax, 0x18(%rdx)
+;;       movl    %eax, 0x14(%rdx)
 ;;       subq    $4, %rsp
 ;;       movl    %ecx, (%rsp)
 ;;       subq    $0xc, %rsp

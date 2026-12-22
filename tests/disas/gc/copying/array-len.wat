@@ -25,8 +25,8 @@
 ;; @001f                               v5 = load.i64 notrap aligned readonly can_move region2 v4+24
 ;; @001f                               v3 = uextend.i64 v2
 ;; @001f                               v6 = iadd v5, v3
-;; @001f                               v7 = iconst.i64 16
-;; @001f                               v8 = iadd v6, v7  ; v7 = 16
+;; @001f                               v7 = iconst.i64 12
+;; @001f                               v8 = iadd v6, v7  ; v7 = 12
 ;; @001f                               v9 = load.i32 user2 readonly region4 v8
 ;; @0021                               jump block1
 ;;

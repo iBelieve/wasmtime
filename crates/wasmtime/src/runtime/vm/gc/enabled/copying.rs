@@ -71,13 +71,6 @@ impl VMCopyingHeader {
         self.header.reserved_u26() & HEADER_COPIED_BIT != 0
     }
 
-    /// Mark this object as having been copied to the new semi-space.
-    #[inline]
-    fn set_copied(&mut self) {
-        let reserved = self.header.reserved_u26();
-        self.header.set_reserved_u26(reserved | HEADER_COPIED_BIT);
-    }
-
     /// Decode the inline trace info from this header's reserved bits.
     #[inline]
     fn inline_trace_info(&self) -> InlineTraceInfo {
@@ -90,9 +83,14 @@ impl VMCopyingHeader {
 /// During collection, after an object has been copied to the new semi-space,
 /// its old location is overwritten with the forwarding reference pointing to
 /// the new location.
+///
+/// This starts with the fields of `VMCopyingHeader`, rather than with a
+/// `VMCopyingHeader`, because the forwarding reference is in what is that
+/// struct's trailing padding.
 #[repr(C)]
 struct VMCopyingHeaderAndForwardingRef {
-    header: VMCopyingHeader,
+    header: VMGcHeader,
+    object_size: u32,
     forwarding_ref: Option<VMGcRef>,
 }
 
@@ -106,14 +104,28 @@ unsafe impl GcHeapObject for VMCopyingHeaderAndForwardingRef {
 }
 
 impl VMCopyingHeaderAndForwardingRef {
+    /// Check whether this object has been copied to the new semi-space during
+    /// a collection.
+    #[inline]
+    fn copied(&self) -> bool {
+        self.header.reserved_u26() & HEADER_COPIED_BIT != 0
+    }
+
+    /// Mark this object as having been copied to the new semi-space.
+    #[inline]
+    fn set_copied(&mut self) {
+        let reserved = self.header.reserved_u26();
+        self.header.set_reserved_u26(reserved | HEADER_COPIED_BIT);
+    }
+
     /// Get the forwarding reference for this object, if it has been copied
     /// during the current collection.
     fn forwarding_ref(&self) -> Result<Option<VMGcRef>> {
         debug_assert!(
-            self.header.object_size()
+            self.object_size
                 >= u32::try_from(mem::size_of::<VMCopyingHeaderAndForwardingRef>()).unwrap()
         );
-        Ok(if self.header.copied() {
+        Ok(if self.copied() {
             match self.forwarding_ref.as_ref() {
                 Some(r) => Some(r.unchecked_copy()),
                 None => bail_bug!("should always have a forwarding ref if the copied bit is set"),
@@ -125,20 +137,23 @@ impl VMCopyingHeaderAndForwardingRef {
 
     /// Set the forwarding reference for this object and mark it as copied.
     fn set_forwarding_ref(&mut self, forwarding_ref: VMGcRef) {
-        debug_assert!(!self.header.copied());
+        debug_assert!(!self.copied());
         debug_assert!(
-            self.header.object_size()
+            self.object_size
                 >= u32::try_from(mem::size_of::<VMCopyingHeaderAndForwardingRef>()).unwrap()
         );
-        self.header.set_copied();
+        self.set_copied();
         self.forwarding_ref = Some(forwarding_ref);
     }
 }
 
-/// The header for an array in the copying collector.
+/// The header for an array in the copying collector: the fields of
+/// `VMCopyingHeader`, then the array's length in what is that struct's trailing
+/// padding.
 #[repr(C)]
 struct VMCopyingArrayHeader {
-    header: VMCopyingHeader,
+    header: VMGcHeader,
+    object_size: u32,
     length: u32,
 }
 
@@ -1223,9 +1238,15 @@ mod tests {
 
     #[test]
     fn vm_copying_header_size_align() {
+        // An object's data starts right after `object_size`.
         assert_eq!(
             wasmtime_environ::copying::HEADER_SIZE as usize,
-            core::mem::size_of::<VMCopyingHeader>(),
+            core::mem::offset_of!(VMCopyingHeader, object_size) + core::mem::size_of::<u32>(),
+        );
+        // Reading an object's header must stay within the object.
+        assert!(
+            core::mem::size_of::<VMCopyingHeader>()
+                <= wasmtime_environ::copying::MIN_OBJECT_SIZE as usize,
         );
         // The struct's natural alignment must not exceed ALIGN, which is
         // enforced by the bump allocator.

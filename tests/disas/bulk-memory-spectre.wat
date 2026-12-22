@@ -211,7 +211,7 @@
 ;;       movq    0x18(%rsi), %r15
 ;;       movl    %edx, %eax
 ;;       leaq    (%r15, %rax), %rdi
-;;       movl    0x10(%r15, %rax), %edx
+;;       movl    0xc(%r15, %rax), %edx
 ;;       movl    %ecx, %ebx
 ;;       movl    $1, %eax
 ;;       leaq    1(%rbx), %r10
@@ -222,7 +222,7 @@
 ;;       je      0x31b
 ;;  270: movl    %r8d, %ecx
 ;;       leaq    (%r15, %rcx), %rdx
-;;       movl    0x10(%r15, %rcx), %ecx
+;;       movl    0xc(%r15, %rcx), %ecx
 ;;       movl    %r9d, %r8d
 ;;       leaq    1(%r8), %r9
 ;;       movl    %ecx, %r11d
@@ -230,7 +230,7 @@
 ;;       ja      0x31d
 ;;  28f: movq    0x20(%rsi), %r14
 ;;       xorq    %r13, %r13
-;;       leaq    0x18(%rdi, %rbx, 8), %rsi
+;;       leaq    0x10(%rdi, %rbx, 8), %rsi
 ;;       cmpq    %r12, %r10
 ;;       cmovaq  %r13, %rsi
 ;;       cmpq    %r12, %r10
@@ -244,7 +244,7 @@
 ;;  2c0: leaq    (%r15, %r14), %rcx
 ;;       cmpq    %rcx, %rdi
 ;;       ja      0x321
-;;  2cd: leaq    0x18(%rdx, %r8, 8), %rdx
+;;  2cd: leaq    0x10(%rdx, %r8, 8), %rdx
 ;;       cmpq    %r11, %r9
 ;;       cmovaq  %r13, %rdx
 ;;       movq    %rdx, %rdi

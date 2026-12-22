@@ -46,8 +46,8 @@
 ;;       mov     w1, #2
 ;;       movk    w1, #0x400, lsl #16
 ;;       ldur    w2, [x28, #8]
-;;       mov     x3, #0x20
-;;       mov     x4, #0x10
+;;       mov     x3, #0x18
+;;       mov     x4, #8
 ;;       bl      #0x208
 ;;   a4: add     x28, x28, #0xc
 ;;       mov     sp, x28
@@ -60,9 +60,9 @@
 ;;       ldur    w1, [x28]
 ;;       add     x28, x28, #4
 ;;       mov     sp, x28
-;;       stur    w1, [x2, #0x10]
+;;       stur    w1, [x2, #0xc]
 ;;       mov     x16, #0
-;;       stur    w16, [x2, #0x14]
+;;       stur    w16, [x2, #0x10]
 ;;       ldur    x1, [x28]
 ;;       add     x28, x28, #8
 ;;       mov     sp, x28
@@ -89,7 +89,7 @@
 ;;       ldur    x2, [x28]
 ;;       add     x28, x28, #8
 ;;       mov     sp, x28
-;;       stur    w0, [x2, #0x18]
+;;       stur    w0, [x2, #0x14]
 ;;       sub     x28, x28, #4
 ;;       mov     sp, x28
 ;;       stur    w1, [x28]
