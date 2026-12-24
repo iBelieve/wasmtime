@@ -31,6 +31,12 @@ top of the same release gets the next `squire-X.Y.Z-N` tag (`-2`, `-3`, ...).
   the 12 bytes the header uses, not at 16, and they are aligned to 8 bytes, not
   16. This changes the expected output of many `tests/disas` files: after a
   rebase, write them again with `WASMTIME_TEST_BLESS=1 cargo test --test disas`.
+- Where accesses to the GC heap are not checked against its size (its addresses
+  are reserved, as in Squire's kernel), Cranelift gets to an array's element
+  without working out the size of the whole array first: a sum of 32 bits stays
+  in the heap or its guard even if the array's length is corrupt. That is about
+  ten instructions less for each access. It changes the expected output of
+  `tests/disas` files too.
 
 [multibyte-array-access]: https://github.com/WebAssembly/multibyte-array-access
 

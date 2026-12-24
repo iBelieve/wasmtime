@@ -1138,6 +1138,21 @@ fn array_elem_addr(
     let in_bounds = builder.ins().icmp(IntCC::UnsignedLessThan, index, len);
     func_env.trapz(builder, in_bounds, TRAP_ARRAY_OUT_OF_BOUNDS);
 
+    if func_env.gc_heap_accesses_are_unchecked() {
+        let layout = func_env.array_layout(array_type_index)?;
+        let (base_size, elem_size) = (layout.base_size, layout.elem_size);
+        let offset_in_elems = builder
+            .ins()
+            .imul_imm_u(index, i64::from(elem_size));
+        return Ok(func_env.prepare_unchecked_array_access(
+            builder,
+            array_ref,
+            offset_in_elems,
+            base_size,
+            u8::try_from(elem_size).unwrap(),
+        ));
+    }
+
     // Compute the size (in bytes) of the whole array object.
     let ArraySizeInfo {
         obj_size,
@@ -1227,6 +1242,27 @@ pub fn prepare_array_bytes_access(
         .icmp(IntCC::UnsignedLessThanOrEqual, end, all_elems_size);
     func_env.trapz(builder, in_bounds, TRAP_ARRAY_OUT_OF_BOUNDS);
 
+    // Data inside GC objects is always little endian.
+    let flags = func_env
+        .gc_memflags(&mut builder.func, GcAccess::ArrayElements { ty })
+        .with_endianness(ir::Endianness::Little);
+
+    let offset_in_elems = builder
+        .ins()
+        .iadd_imm_u(index, i64::try_from(offset).unwrap());
+    let offset_in_elems = builder.ins().ireduce(ir::types::I32, offset_in_elems);
+    if func_env.gc_heap_accesses_are_unchecked() {
+        let base_size = func_env.array_layout(ty)?.base_size;
+        let addr = func_env.prepare_unchecked_array_access(
+            builder,
+            array_ref,
+            offset_in_elems,
+            base_size,
+            access_size,
+        );
+        return Ok((flags, addr));
+    }
+
     // Then check the whole object against the GC heap, as `array_elem_addr`
     // does (see there for why).
     let len = builder.ins().ireduce(ir::types::I32, len);
@@ -1238,10 +1274,6 @@ pub fn prepare_array_bytes_access(
 
     // NB: no need to check for overflow here: the access is within the
     // elements, whose size plus `base_size` did not overflow.
-    let offset_in_elems = builder
-        .ins()
-        .iadd_imm_u(index, i64::try_from(offset).unwrap());
-    let offset_in_elems = builder.ins().ireduce(ir::types::I32, offset_in_elems);
     let offset_in_array = builder.ins().iadd(offset_in_elems, base_size);
     let addr = func_env.prepare_gc_ref_access(
         builder,
@@ -1251,11 +1283,6 @@ pub fn prepare_array_bytes_access(
             object_size: obj_size,
         },
     );
-
-    // Data inside GC objects is always little endian.
-    let flags = func_env
-        .gc_memflags(&mut builder.func, GcAccess::ArrayElements { ty })
-        .with_endianness(ir::Endianness::Little);
     Ok((flags, addr))
 }
 
@@ -1910,6 +1937,46 @@ impl FuncEnvironment<'_> {
         };
         log::trace!("prepare_gc_ref_access(..) -> {result:?}");
         result
+    }
+
+    /// Whether compiled code reads and writes the GC heap without checking
+    /// against its size, because the addresses of all that a 32-bit reference
+    /// can name are reserved for it, and those past its end fault.
+    fn gc_heap_accesses_are_unchecked(&self) -> bool {
+        let tunables = wasmtime_environ::MemoryTunables::new(self.tunables, MemoryKind::GcHeap);
+        self.clif_memory_traps_enabled()
+            && self.tunables.gc_heap_memory_type().can_elide_bounds_check(
+                &tunables,
+                self.target_config().page_size_align_log2,
+            )
+    }
+
+    /// Get the raw pointer of the `access_size` bytes that are
+    /// `offset_in_elems` (an `i32`) bytes into the elements of `array_ref`,
+    /// which start at its byte `base_size`.
+    ///
+    /// Only for when `gc_heap_accesses_are_unchecked`, and once it is checked
+    /// that the bytes are in the array. If the heap is not corrupt, no sum here
+    /// overflows. If it is, the sum wraps around, and is still an address in
+    /// the heap's reservation or its guard: that keeps our own implementation
+    /// bugs in the GC heap without checking the whole object's size.
+    fn prepare_unchecked_array_access(
+        &mut self,
+        builder: &mut FunctionBuilder,
+        array_ref: ir::Value,
+        offset_in_elems: ir::Value,
+        base_size: u32,
+        access_size: u8,
+    ) -> ir::Value {
+        let elem_ref = builder.ins().iadd(array_ref, offset_in_elems);
+        self.prepare_gc_ref_access(
+            builder,
+            elem_ref,
+            BoundsCheck::StaticOffset {
+                offset: base_size,
+                access_size,
+            },
+        )
     }
 
     /// Emit checks (if necessary) for whether the given `gc_ref` is null or is

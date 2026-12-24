@@ -38,24 +38,18 @@
 ;; @002a                               v11 = uextend.i64 v10
 ;; @002a                               v17 = icmp ule v16, v11
 ;; @002a                               trapz v17, user17
-;; @002a                               v22 = iconst.i64 32
-;; @002a                               v23 = ushr v11, v22  ; v22 = 32
-;; @002a                               trapnz v23, user2
-;; @002a                               v25 = iconst.i32 16
-;; @002a                               v26 = uadd_overflow_trap v10, v25, user2  ; v25 = 16
-;; @002a                               v32 = uadd_overflow_trap v2, v26, user2
-;; @002a                               v35 = uextend.i64 v32
-;; @002a                               v38 = iadd v6, v35
-;;                                     v51 = iconst.i32 20
-;;                                     v56 = iadd v3, v51  ; v51 = 20
-;; @002a                               v33 = isub v26, v56
-;; @002a                               v34 = uextend.i64 v33
-;; @002a                               v39 = isub v38, v34
-;; @002a                               v40 = load.i64 user2 little region5 v39
+;;                                     v34 = iconst.i32 4
+;;                                     v35 = iadd v3, v34  ; v34 = 4
+;; @002a                               v21 = iadd v2, v35
+;; @002a                               v22 = uextend.i64 v21
+;; @002a                               v25 = iadd v6, v22
+;; @002a                               v26 = iconst.i64 16
+;; @002a                               v27 = iadd v25, v26  ; v26 = 16
+;; @002a                               v28 = load.i64 user2 little region5 v27
 ;; @002e                               jump block1
 ;;
 ;;                                 block1:
-;; @002e                               return v40
+;; @002e                               return v28
 ;; }
 ;;
 ;; function u0:1(i64 vmctx, i64, i32, i32, i64) tail {
@@ -85,19 +79,12 @@
 ;; @0037                               v12 = uextend.i64 v11
 ;; @0037                               v18 = icmp ule v17, v12
 ;; @0037                               trapz v18, user17
-;; @0037                               v23 = iconst.i64 32
-;; @0037                               v24 = ushr v12, v23  ; v23 = 32
-;; @0037                               trapnz v24, user2
-;; @0037                               v26 = iconst.i32 16
-;; @0037                               v27 = uadd_overflow_trap v11, v26, user2  ; v26 = 16
-;; @0037                               v33 = uadd_overflow_trap v2, v27, user2
-;; @0037                               v36 = uextend.i64 v33
-;; @0037                               v39 = iadd v7, v36
-;; @0037                               v32 = iadd v3, v26  ; v26 = 16
-;; @0037                               v34 = isub v27, v32
-;; @0037                               v35 = uextend.i64 v34
-;; @0037                               v40 = isub v39, v35
-;; @0037                               store user2 little region5 v4, v40
+;; @0037                               v22 = iadd v2, v3
+;; @0037                               v23 = uextend.i64 v22
+;; @0037                               v26 = iadd v7, v23
+;; @0037                               v27 = iconst.i64 16
+;; @0037                               v28 = iadd v26, v27  ; v27 = 16
+;; @0037                               store user2 little region5 v4, v28
 ;; @003b                               jump block1
 ;;
 ;;                                 block1:
